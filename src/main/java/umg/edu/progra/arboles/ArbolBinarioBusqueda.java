@@ -1,0 +1,452 @@
+package umg.edu.progra.arboles;
+
+public class ArbolBinarioBusqueda {
+
+    private Nodo raiz;
+    private int tamanio;
+
+    public ArbolBinarioBusqueda() {
+        this.raiz = null;
+        this.tamanio = 0;
+    }
+
+    public Nodo getRaiz() {
+        return raiz;
+    }
+
+    public boolean estaVacio() {
+        return raiz == null;
+    }
+
+    public int tamanio() {
+        return tamanio;
+    }
+
+    public void insertar(int valor) {
+        if (raiz == null) {
+            raiz = new Nodo(valor);
+            tamanio++;
+        } else {
+            raiz = insertarRecursivo(raiz, valor);
+        }
+    }
+
+    private Nodo insertarRecursivo(Nodo actual, int valor) {
+        if (actual == null) {
+            tamanio++;
+            return new Nodo(valor);
+        }
+
+        if (valor < actual.dato) {
+            actual.izquierdo = insertarRecursivo(actual.izquierdo, valor);
+        } else if (valor > actual.dato) {
+            actual.derecho = insertarRecursivo(actual.derecho, valor);
+        }
+
+        return actual;
+    }
+
+    public Nodo buscar(int valor) {
+        return buscarRecursivo(raiz, valor);
+    }
+
+    private Nodo buscarRecursivo(Nodo actual, int valor) {
+        if (actual == null) {
+            return null;
+        }
+
+        if (valor == actual.dato) {
+            return actual;
+        }
+
+        if (valor < actual.dato) {
+            return buscarRecursivo(actual.izquierdo, valor);
+        } else {
+            return buscarRecursivo(actual.derecho, valor);
+        }
+    }
+
+    public boolean contiene(int valor) {
+        return buscar(valor) != null;
+    }
+
+    public boolean eliminar(int valor) {
+        int tamanioAntes = tamanio;
+        raiz = eliminarRecursivo(raiz, valor);
+        return tamanio < tamanioAntes;
+    }
+
+    private Nodo eliminarRecursivo(Nodo actual, int valor) {
+        if (actual == null) {
+            return null;
+        }
+
+        if (valor < actual.dato) {
+            actual.izquierdo = eliminarRecursivo(actual.izquierdo, valor);
+        } else if (valor > actual.dato) {
+            actual.derecho = eliminarRecursivo(actual.derecho, valor);
+        } else {
+
+            // Caso 1: nodo hoja
+            if (actual.izquierdo == null && actual.derecho == null) {
+                tamanio--;
+                return null;
+            }
+
+            // Caso 2: solo tiene hijo derecho
+            if (actual.izquierdo == null) {
+                tamanio--;
+                return actual.derecho;
+            }
+
+            // Caso 2: solo tiene hijo izquierdo
+            if (actual.derecho == null) {
+                tamanio--;
+                return actual.izquierdo;
+            }
+
+            // Caso 3: tiene dos hijos
+            int sucesor = minimo(actual.derecho);
+            actual.dato = sucesor;
+            actual.derecho = eliminarRecursivo(actual.derecho, sucesor);
+        }
+
+        return actual;
+    }
+
+    public int minimo() {
+        if (raiz == null) {
+            throw new IllegalStateException("El arbol esta vacio");
+        }
+
+        return minimo(raiz);
+    }
+
+    private int minimo(Nodo nodo) {
+        Nodo actual = nodo;
+
+        while (actual.izquierdo != null) {
+            actual = actual.izquierdo;
+        }
+
+        return actual.dato;
+    }
+
+    public int maximo() {
+        if (raiz == null) {
+            throw new IllegalStateException("El arbol esta vacio");
+        }
+
+        Nodo actual = raiz;
+
+        while (actual.derecho != null) {
+            actual = actual.derecho;
+        }
+
+        return actual.dato;
+    }
+
+    public int altura() {
+        return alturaRecursiva(raiz);
+    }
+
+    private int alturaRecursiva(Nodo nodo) {
+        if (nodo == null) {
+            return -1;
+        }
+
+        int alturaIzquierda = alturaRecursiva(nodo.izquierdo);
+        int alturaDerecha = alturaRecursiva(nodo.derecho);
+
+        if (alturaIzquierda > alturaDerecha) {
+            return 1 + alturaIzquierda;
+        } else {
+            return 1 + alturaDerecha;
+        }
+    }
+
+    public int contarHojas() {
+        return contarHojasRecursivo(raiz);
+    }
+
+    private int contarHojasRecursivo(Nodo nodo) {
+        if (nodo == null) {
+            return 0;
+        }
+
+        if (nodo.izquierdo == null && nodo.derecho == null) {
+            return 1;
+        }
+
+        return contarHojasRecursivo(nodo.izquierdo)
+                + contarHojasRecursivo(nodo.derecho);
+    }
+
+    // ============================================================
+    // RECORRIDOS
+    // ============================================================
+
+    public void inOrden() {
+        inOrdenRecursivo(raiz);
+        System.out.println();
+    }
+
+    private void inOrdenRecursivo(Nodo nodo) {
+        if (nodo == null) {
+            return;
+        }
+
+        inOrdenRecursivo(nodo.izquierdo);
+        System.out.print(nodo.dato + " ");
+        inOrdenRecursivo(nodo.derecho);
+    }
+
+    public void preOrden() {
+        preOrdenRecursivo(raiz);
+        System.out.println();
+    }
+
+    private void preOrdenRecursivo(Nodo nodo) {
+        if (nodo == null) {
+            return;
+        }
+
+        System.out.print(nodo.dato + " ");
+        preOrdenRecursivo(nodo.izquierdo);
+        preOrdenRecursivo(nodo.derecho);
+    }
+
+    public void postOrden() {
+        postOrdenRecursivo(raiz);
+        System.out.println();
+    }
+
+    private void postOrdenRecursivo(Nodo nodo) {
+        if (nodo == null) {
+            return;
+        }
+
+        postOrdenRecursivo(nodo.izquierdo);
+        postOrdenRecursivo(nodo.derecho);
+        System.out.print(nodo.dato + " ");
+    }
+
+    public void recorridoPorNiveles() {
+        if (raiz == null) {
+            System.out.println();
+            return;
+        }
+
+        ColaNodos cola = new ColaNodos();
+        cola.encolar(raiz);
+
+        while (!cola.estaVacia()) {
+            Nodo actual = cola.desencolar();
+            System.out.print(actual.dato + " ");
+
+            if (actual.izquierdo != null) {
+                cola.encolar(actual.izquierdo);
+            }
+
+            if (actual.derecho != null) {
+                cola.encolar(actual.derecho);
+            }
+        }
+
+        System.out.println();
+    }
+
+    public void imprimirArbol() {
+        if (raiz == null) {
+            System.out.println("(arbol vacio)");
+            return;
+        }
+
+        imprimirArbolRecursivo(raiz, 0);
+    }
+
+    private void imprimirArbolRecursivo(Nodo nodo, int nivel) {
+        if (nodo == null) {
+            return;
+        }
+
+        imprimirArbolRecursivo(nodo.derecho, nivel + 1);
+
+        for (int i = 0; i < nivel; i++) {
+            System.out.print("     ");
+        }
+
+        System.out.println("-> " + nodo.dato);
+
+        imprimirArbolRecursivo(nodo.izquierdo, nivel + 1);
+    }
+
+    // ============================================================
+    // PROBLEMA 1: CONTAR NODOS RECURSIVAMENTE
+    // ============================================================
+
+    public int contarNodos() {
+        return contarNodosRecursivo(raiz);
+    }
+
+    private int contarNodosRecursivo(Nodo nodo) {
+        if (nodo == null) {
+            return 0;
+        }
+
+        return 1 + contarNodosRecursivo(nodo.izquierdo)
+                 + contarNodosRecursivo(nodo.derecho);
+    }
+
+    // ============================================================
+    // PROBLEMA 2: VERIFICAR SI EL ARBOL ESTA BALANCEADO
+    // ============================================================
+
+    public boolean esBalanceado() {
+        return esBalanceadoRecursivo(raiz);
+    }
+
+    private boolean esBalanceadoRecursivo(Nodo nodo) {
+        if (nodo == null) {
+            return true;
+        }
+
+        int alturaIzquierda = alturaRecursiva(nodo.izquierdo);
+        int alturaDerecha = alturaRecursiva(nodo.derecho);
+
+        int diferencia = alturaIzquierda - alturaDerecha;
+
+        if (diferencia < 0) {
+            diferencia = diferencia * -1;
+        }
+
+        if (diferencia > 1) {
+            return false;
+        }
+
+        return esBalanceadoRecursivo(nodo.izquierdo)
+                && esBalanceadoRecursivo(nodo.derecho);
+    }
+
+    // ============================================================
+    // PROBLEMA 3: VALIDAR SI ES UN BST
+    // ============================================================
+
+    public boolean esBSTValido() {
+        return esBSTValidoRecursivo(raiz, null, null);
+    }
+
+    private boolean esBSTValidoRecursivo(Nodo nodo, Integer minimo, Integer maximo) {
+        if (nodo == null) {
+            return true;
+        }
+
+        if (minimo != null && nodo.dato <= minimo) {
+            return false;
+        }
+
+        if (maximo != null && nodo.dato >= maximo) {
+            return false;
+        }
+
+        return esBSTValidoRecursivo(nodo.izquierdo, minimo, nodo.dato)
+                && esBSTValidoRecursivo(nodo.derecho, nodo.dato, maximo);
+    }
+
+    // ============================================================
+    // PROBLEMA 4: ANCESTRO COMUN MAS BAJO
+    // ============================================================
+
+    public int ancestroComunMasBajo(int a, int b) {
+        if (!contiene(a) || !contiene(b)) {
+            throw new IllegalArgumentException("Uno o ambos valores no existen en el arbol");
+        }
+
+        return ancestroComunMasBajoRecursivo(raiz, a, b);
+    }
+
+    private int ancestroComunMasBajoRecursivo(Nodo nodo, int a, int b) {
+        if (a < nodo.dato && b < nodo.dato) {
+            return ancestroComunMasBajoRecursivo(nodo.izquierdo, a, b);
+        }
+
+        if (a > nodo.dato && b > nodo.dato) {
+            return ancestroComunMasBajoRecursivo(nodo.derecho, a, b);
+        }
+
+        return nodo.dato;
+    }
+
+    // ============================================================
+    // PROBLEMA 5: INVERTIR EL ARBOL
+    // ============================================================
+
+    public void invertir() {
+        raiz = invertirRecursivo(raiz);
+    }
+
+    private Nodo invertirRecursivo(Nodo nodo) {
+        if (nodo == null) {
+            return null;
+        }
+
+        Nodo temporal = nodo.izquierdo;
+        nodo.izquierdo = nodo.derecho;
+        nodo.derecho = temporal;
+
+        invertirRecursivo(nodo.izquierdo);
+        invertirRecursivo(nodo.derecho);
+
+        return nodo;
+    }
+
+    // ============================================================
+    // COLA CASERA PARA BFS, SIN USAR java.util
+    // ============================================================
+
+    private static class NodoCola {
+        Nodo valor;
+        NodoCola siguiente;
+
+        NodoCola(Nodo valor) {
+            this.valor = valor;
+            this.siguiente = null;
+        }
+    }
+
+    private static class ColaNodos {
+        private NodoCola frente;
+        private NodoCola fondo;
+
+        boolean estaVacia() {
+            return frente == null;
+        }
+
+        void encolar(Nodo nodo) {
+            NodoCola nuevo = new NodoCola(nodo);
+
+            if (frente == null) {
+                frente = nuevo;
+                fondo = nuevo;
+            } else {
+                fondo.siguiente = nuevo;
+                fondo = nuevo;
+            }
+        }
+
+        Nodo desencolar() {
+            if (frente == null) {
+                throw new IllegalStateException("Cola vacia");
+            }
+
+            Nodo valor = frente.valor;
+            frente = frente.siguiente;
+
+            if (frente == null) {
+                fondo = null;
+            }
+
+            return valor;
+        }
+    }
+}
